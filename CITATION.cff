@@ -3,8 +3,8 @@ message: "If you use LAM+ LineScan QC, please cite the specific software version
 title: "LAM+ LineScan QC"
 type: software
 authors:
-  - family-names: "Venancio"
-    given-names: "Igor Martins"
+  - family-names: "Oliveira"
+    given-names: "Igor Martins Venancio Padilha de"
     affiliation: "Laboratório de Análise Multiespectral e Inteligência Artificial para Sedimentos (LAM+), Universidade Federal Fluminense (UFF), Brazil"
     orcid: "https://orcid.org/0000-0003-3118-4247"
 version: "1.1.0"
@@ -13,4 +13,4 @@ repository-code: "https://github.com/ivenancio/LAMplus-LineScan-QC"
 license: "MIT"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25097132"
+    value: "10.5281/zenodo.25088966"

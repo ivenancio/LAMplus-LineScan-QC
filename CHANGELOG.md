@@ -1,25 +1,14 @@
 # Changelog
 
-## v1.1.0 — 2026-12-11 (prepared release)
+## v1.2.0 — Interface, language consistency and user resources
 
-Incremental improvements to the v1.0.0 release.
+- Added the LAM+ logo to the persistent sidebar.
+- Added sidebar downloads for the Portuguese and English user manuals.
+- Added sidebar downloads for the Portuguese and English tutorial videos.
+- Expanded bilingual UI coverage for geometry, crop, manual QC, composite, export, validation, status messages, table headers, and profile annotations.
+- Localized QC reason labels while preserving the stable stored reason codes.
+- Updated the user manuals to document the v1.1.x workflow, including MARK/EXCLUDE behavior, physical geometry, Crop, Composite, and TXT/ZIP export.
+- Added the approved, discreet Portuguese and English scientific-humor messages for processing, export, and export completion; the Windows installer displays a randomly selected Portuguese installation-completion message.
+- Preserved the existing scientific workflow: manual QC, original measurements, physical gaps, and no interpolation or automatic crack detection.
 
-### Added and improved
-- Added an explicit action for each manual QC interval: `MARK` or `EXCLUDE`.
-- `MARK` keeps flagged measurements in the CLEAN profile and CLEAN export.
-- `EXCLUDE` removes flagged measurements from the CLEAN profile and CLEAN export.
-- QC output retains all cropped measurements and records the flag, reason, and action.
-- Added clearer reporting of flagged and excluded measurements.
-- Refined CIELAB and RGB profile presentation while retaining the dark interactive Plotly style.
-- Improved manual QC interval editing and confirmation workflow.
-
-### Scientific/data-handling behavior
-- No automatic crack detection.
-- No interpolation, smoothing, or synthetic measurements.
-- Original RGB and CIELAB values are preserved.
-- Natural physical gaps remain gaps.
-- Legacy intervals without an explicit action default to `EXCLUDE`.
-
-### Validation
-- The application package was tested by the user on their Windows environment.
-- This prepared source package received a Python syntax compilation check. This does not replace the user's runtime test.
+This is an incremental usability and documentation release. It does not introduce a new scientific processing method.

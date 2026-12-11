@@ -1,68 +1,56 @@
 # LAM+ LineScan QC
 
-Aplicativo local para controle de qualidade de dados de cor do Avaatech Line Scan e montagem de sequências compostas de testemunhos sedimentares.
+**Controle de qualidade e composição de dados de cor Avaatech Line Scan.**
 
-**Autor:** Igor Martins Venancio Padilha de Oliveira  
-**ORCID:** https://orcid.org/0000-0003-3118-4247  
-**Afiliação:** Laboratório de Análise Multiespectral e Inteligência Artificial para Sedimentos (LAM+), Universidade Federal Fluminense (UFF), Brasil.
+O LAM+ LineScan QC é um aplicativo local em Streamlit para cadastrar seções Avaatech, definir geometria física e recortes de análise, realizar QC manual e montar perfis compostos de cor.
 
-## Versão 1.1.0
+## Início rápido
 
-Esta versão apresenta melhorias incrementais ao fluxo de trabalho da v1.0.0, incluindo refinamentos na visualização e no gerenciamento dos intervalos QC manuais. Não introduz QC automatizado nem novas transformações científicas.
+1. Extraia o pacote do Windows para uma pasta permanente.
+2. Execute `Instalar_LAMplus.bat` e aguarde a instalação das dependências.
+3. Abra o atalho **LAM+ LineScan QC** na área de trabalho.
+4. Selecione Português ou English na barra lateral.
 
-## Funcionalidades
+## Guias rápidos e tutoriais em vídeo
 
-- Cadastro de múltiplas seções e associação entre TXT de cores Avaatech e imagem Line Scan correspondente (imagem opcional para processamento numérico).
-- Definição da geometria física por `Real Top`, `Real Base` e `Local Origin`.
-- Recorte por `Crop Top` e `Crop Base` na escala local `Position[mm]`.
-- Registro manual de intervalos QC, com motivo e ação explícita.
-- Inspeção da imagem com marcações de Crop/QC e dos perfis CIELAB ou RGB.
-- Montagem do Composite, preservando gaps naturais e identificando sobreposições.
-- Exportação de Composite QC e CLEAN em TXT, relatório de processamento e ZIP com TXT individuais por seção.
+A barra lateral do aplicativo disponibiliza downloads diretos dos manuais e tutoriais:
 
-## Flags QC e ações no CLEAN
+- **Manual do usuário (português):** `resources/Manual_LAMplus_LineScan_QC_PT.pdf`
+- **User manual (English):** `resources/Manual_LAMplus_LineScan_QC_EN.pdf`
+- **Tutorial em vídeo (português):** `resources/LAMplus_Tutorial_PT.mp4`
+- **Video tutorial (English):** `resources/LAMplus_Tutorial_EN.mp4`
 
-- `QC_Flag = 0`: medição não incluída em um intervalo QC marcado manualmente.
-- `QC_Flag = 1`: medição pertencente a um intervalo QC definido manualmente. Ela permanece no arquivo QC.
-- `QC_Action = MARK` (*Apenas marcar*): o intervalo é sinalizado para revisão, mas as medições permanecem visíveis no perfil CLEAN e são mantidas na exportação CLEAN.
-- `QC_Action = EXCLUDE` (*Excluir do CLEAN*): o intervalo é sinalizado e suas medições são excluídas do perfil CLEAN e da exportação CLEAN.
-- A ação padrão para intervalos novos ou legados é `EXCLUDE`.
+Os vídeos já possuem legendas incorporadas. Não é necessário baixar arquivos de legenda separados.
 
-O arquivo QC preserva todas as medições recortadas, inclusive as sinalizadas, e registra flag, motivo e ação. O arquivo CLEAN exclui somente as medições com `QC_Action = EXCLUDE`. Portanto, `Flag 1` não significa necessariamente exclusão do CLEAN.
+## Fluxo de trabalho
 
-## Princípios científicos e de integridade dos dados
+1. **Cadastro de seções:** registre um ID único e carregue o TXT/CSV de cores Avaatech. A imagem Line Scan correspondente é opcional para o processamento numérico.
+2. **Seções e QC:** defina Real Top, Real Base, TXT Local Origin, Crop Top e Crop Base. Registre manualmente intervalos QC, motivo e ação.
+3. **Composite:** reúna as seções usando a geometria física, confira os totais QC/CLEAN e revise gaps e sobreposições.
+4. **Exportação:** prepare e baixe Composite QC TXT, Composite CLEAN TXT, relatório TXT e pacote ZIP.
 
-- Os valores originais de RGB e CIELAB são preservados.
-- Os intervalos QC são definidos manualmente; o programa não detecta automaticamente cracks ou outras perturbações.
-- Não há interpolação, suavização, substituição ou preenchimento de medições ausentes/excluídas.
-- Gaps físicos naturais são preservados, sem criação de medições sintéticas.
-- A posição física no composite é calculada por:
+## Semântica do QC
 
-  `Composite Position = Real Top + (Local Position - Local Origin)`
+- `Flag 0`: não marcado manualmente.
+- `Flag 1`: dentro de um intervalo QC manual.
+- `EXCLUDE`: as medições marcadas são removidas do CLEAN.
+- `MARK`: as medições marcadas permanecem no CLEAN e são destacadas para rastreabilidade.
+- A saída QC mantém as medições recortadas e os campos de rastreabilidade do QC.
 
-- Crop e intervalos QC usam a escala local `Position[mm]`.
-- Sobreposições físicas bloqueiam a exportação até serem corrigidas.
+## Salvaguardas científicas
 
-## Instalação no Windows
+O aplicativo não interpola, não preenche gaps físicos, não suaviza, não detecta cracks automaticamente e não modifica silenciosamente as medições RGB/CIELAB originais. As decisões QC são manuais. Sobreposições físicas bloqueiam a exportação até que a geometria seja corrigida.
 
-1. Extraia o ZIP para uma pasta permanente.
-2. Instale Python 3.12 e disponibilize-o no `PATH`.
-3. Execute `Instalar_LAMplus.bat`.
-4. Abra pelo atalho `LAM+ LineScan QC` criado na Área de Trabalho.
-5. Se necessário, execute `Abrir_LAMplus.bat` na pasta de instalação.
+## Requisitos
 
-## Citação
+- Windows 10/11 para o inicializador e instalador fornecidos.
+- Python 3.12 (instalado pelo usuário ou disponível ao instalador, conforme a configuração do pacote).
+- Arquivos Avaatech TXT/CSV com os campos `Position[mm]`, `Red`, `Green`, `Blue`, `l*`, `a*` e `b*`.
 
-Utilize o DOI específico da versão do software empregada no trabalho.
+## Versão
 
-**DOI da versão 1.1.0:** https://doi.org/10.5281/zenodo.25097132
+**v1.2.0** — refinamentos da interface bilíngue, logo na barra lateral e manuais/tutoriais integrados. Consulte `CHANGELOG.md`.
 
-**DOI conceitual (todas as versões):** https://doi.org/10.5281/zenodo.25088966
+## Citação e licença
 
-O DOI específico identifica esta versão, enquanto o DOI conceitual direciona para a versão mais recente do LAM+ LineScan QC.
-
-Repositório: https://github.com/ivenancio/LAMplus-LineScan-QC
-
-## Licença
-
-Licença MIT. Consulte [LICENSE](LICENSE).
+Consulte `CITATION.cff` e `LICENSE`.
