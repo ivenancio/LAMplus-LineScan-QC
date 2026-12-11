@@ -56,13 +56,15 @@ The QC output preserves all cropped measurements, including flagged measurements
 
 ## Citation
 
-Please cite the specific software version used in your work. The Zenodo concept DOI represents all versions and resolves to the latest one:
+Please cite the specific software version used in your work.
 
-**Concept DOI:** https://doi.org/10.5281/zenodo.25088966
+**Version 1.1.0 DOI:** https://doi.org/10.5281/zenodo.25097132
+
+**Concept DOI (all versions):** https://doi.org/10.5281/zenodo.25088966
+
+The version-specific DOI identifies this release, while the Concept DOI provides access to the latest version of LAM+ LineScan QC.
 
 Repository: https://github.com/ivenancio/LAMplus-LineScan-QC
-
-The version-specific DOI for v1.1.0 will be added after the Zenodo version is published.
 
 ## License
 
