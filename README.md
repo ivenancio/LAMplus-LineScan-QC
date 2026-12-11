@@ -9,6 +9,11 @@ Developed at the **Laboratório de Análise Multiespectral e Inteligência Artif
 **Author:** Igor Martins Venancio Padilha de Oliveira  
 **ORCID:** https://orcid.org/0000-0003-3118-4247
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25088967.svg)](https://doi.org/10.5281/zenodo.25088967)
+
+**Cite this software:**  
+Venancio, I. M. (2026). *LAM+ LineScan QC* (Version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25088967
+
 ## Main capabilities
 
 - Register multiple core sections and associate each Avaatech color TXT file with its corresponding Line Scan image (image optional for numerical processing).
