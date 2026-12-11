@@ -53,13 +53,15 @@ O arquivo QC preserva todas as medições recortadas, inclusive as sinalizadas, 
 
 ## Citação
 
-Utilize a citação específica da versão empregada no trabalho. O DOI conceitual do Zenodo representa todas as versões e direciona para a mais recente:
+Utilize o DOI específico da versão do software empregada no trabalho.
 
-**DOI conceitual:** https://doi.org/10.5281/zenodo.25088966
+**DOI da versão 1.1.0:** https://doi.org/10.5281/zenodo.25097132
+
+**DOI conceitual (todas as versões):** https://doi.org/10.5281/zenodo.25088966
+
+O DOI específico identifica esta versão, enquanto o DOI conceitual direciona para a versão mais recente do LAM+ LineScan QC.
 
 Repositório: https://github.com/ivenancio/LAMplus-LineScan-QC
-
-O DOI específico da v1.1.0 será acrescentado após a publicação dessa versão no Zenodo.
 
 ## Licença
 
