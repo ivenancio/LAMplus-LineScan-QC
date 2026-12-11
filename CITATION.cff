@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use LAM+ LineScan QC, please cite the specific software release archived on Zenodo."
+title: "LAM+ LineScan QC"
+type: software
+authors:
+  - family-names: "Oliveira"
+    given-names: "Igor Martins Venancio Padilha de"
+    affiliation: "Laboratório de Análise Multiespectral e Inteligência Artificial para Sedimentos (LAM+), Universidade Federal Fluminense (UFF), Brazil"
+    orcid: "https://orcid.org/0000-0003-3118-4247"
+version: "TO_BE_ASSIGNED"
+date-released: "TO_BE_ASSIGNED"
+repository-code: "TO_BE_ADDED"
+license: "MIT"
