@@ -1,14 +1,16 @@
 Resource type: Software
 Title: LAM+ LineScan QC
+Version: 1.1.0
 Creator: Igor Martins Venancio Padilha de Oliveira
 Affiliation: Laboratório de Análise Multiespectral e Inteligência Artificial para Sedimentos (LAM+), Universidade Federal Fluminense (UFF), Brazil
 ORCID: https://orcid.org/0000-0003-3118-4247
+Publication date: 2026-12-11 (confirm on publication)
 Description:
-LAM+ LineScan QC is a local Streamlit application for organizing Avaatech Line Scan color data by sediment-core section, defining physical section geometry, applying user-defined crop limits and manual quality-control intervals, and assembling a composite depth sequence. The software preserves original RGB and CIELAB values, retains flagged measurements in QC while excluding them from CLEAN, and preserves natural physical gaps without interpolation or synthetic observations. QC intervals are defined manually; automatic crack detection is not implemented. Users remain responsible for checking file associations, geometry, QC interpretation, and scientific suitability.
-Version: TO BE CONFIRMED FOR FIRST PUBLIC RELEASE
-Publication date: Date of public release
+LAM+ LineScan QC is a local Streamlit application for organizing Avaatech Line Scan color data by sediment-core section, defining physical section geometry, applying user-defined crop limits and manual quality-control intervals, and assembling a composite depth sequence. Version 1.1.0 adds an explicit action for each manually defined QC interval: MARK retains flagged measurements in the CLEAN profile and export, while EXCLUDE removes them from CLEAN. The QC output retains all cropped measurements and records the flag, reason, and action. Original RGB and CIELAB values are preserved. The application does not perform automatic crack detection, interpolation, smoothing, or synthetic measurement generation. Natural physical gaps are preserved.
 Language: English; Portuguese interface and documentation
 Keywords: Avaatech Line Scan; sediment core; colorimetry; quality control; composite depth; RGB; CIELAB; sedimentology; paleoceanography; scientific software; Streamlit; Python
 Publisher: Zenodo
 License: MIT License
-Related identifier: GitHub repository URL to be added
+Related identifier: https://github.com/ivenancio/LAMplus-LineScan-QC
+Related DOI (all versions / concept DOI): 10.5281/zenodo.25088966
+Version-specific DOI: to be assigned by Zenodo when v1.1.0 is published

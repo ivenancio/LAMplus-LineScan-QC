@@ -9,81 +9,61 @@ Developed at the **Laboratório de Análise Multiespectral e Inteligência Artif
 **Author:** Igor Martins Venancio Padilha de Oliveira  
 **ORCID:** https://orcid.org/0000-0003-3118-4247
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25088967.svg)](https://doi.org/10.5281/zenodo.25088967)
+## Version 1.1.0
 
-**Cite this software:**  
-Venancio, I. M. (2026). *LAM+ LineScan QC* (Version 1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25088967
+This release provides incremental refinements to the original v1.0.0 workflow, including improved visualization and manual QC interval handling. It does not introduce automated QC or new scientific transformations.
 
 ## Main capabilities
 
 - Register multiple core sections and associate each Avaatech color TXT file with its corresponding Line Scan image (image optional for numerical processing).
 - Define physical geometry using `Real Top`, `Real Base`, and `Local Origin`.
 - Apply `Crop Top` and `Crop Base` in the local `Position[mm]` coordinate system.
-- Register manual QC intervals and assign a reason.
-- Inspect section images with crop/QC overlays and inspect color profiles.
+- Register manual QC intervals with a reason and an explicit action.
+- Inspect section images with crop/QC overlays and inspect CIELAB or RGB color profiles.
 - Build a composite sequence and review natural gaps and physical overlaps.
 - Export composite QC and CLEAN TXT files, a processing report, and a ZIP containing section-level QC TXT files.
 
-## Scientific/data handling principles
+## QC flags and CLEAN actions
 
-- `Flag 0`: measurement not marked as reduced quality; retained in QC and CLEAN.
-- `Flag 1`: measurement within a user-defined QC interval; retained in QC and excluded from CLEAN.
-- Original RGB and CIELAB values are preserved in the processing workflow.
-- QC intervals are user-defined; the software does not automatically detect cracks or other disturbances.
+- `QC_Flag = 0`: measurement is not included in a manually flagged QC interval.
+- `QC_Flag = 1`: measurement belongs to a manually defined QC interval. It remains in the QC output.
+- `QC_Action = MARK`: the interval is flagged for review, but its measurements remain visible in the CLEAN profile and are retained in the CLEAN output.
+- `QC_Action = EXCLUDE`: the interval is flagged and its measurements are excluded from the CLEAN profile and CLEAN output.
+- The default action for a new or legacy interval is `EXCLUDE`.
+
+The QC output preserves all cropped measurements, including flagged measurements, and records the QC flag, reason, and action. The CLEAN output excludes only measurements assigned `QC_Action = EXCLUDE`. Therefore, a `Flag 1` measurement is not necessarily excluded from CLEAN.
+
+## Scientific and data-handling principles
+
+- Original RGB and CIELAB values are preserved.
+- QC intervals are defined manually; the software does not automatically detect cracks or other disturbances.
 - The software does not interpolate, smooth, replace, or fill missing/excluded measurements.
 - Natural physical gaps are preserved; no synthetic measurements are inserted.
 - Physical composite position is calculated as:
 
   `Composite Position = Real Top + (Local Position - Local Origin)`
 
-- Crop and QC intervals use the local `Position[mm]` scale from the Avaatech TXT file.
-- Physical overlaps must be reviewed; the application blocks export when overlaps are detected.
+- Crop and QC intervals use the local `Position[mm]` coordinate system.
+- Physical overlaps block export until they are resolved.
 
 ## Installation (Windows)
 
-1. Extract the distribution ZIP to a permanent folder (do not run it from inside the ZIP).
+1. Extract the ZIP package to a permanent folder.
 2. Install Python 3.12 and make it available on `PATH`.
 3. Run `Instalar_LAMplus.bat`.
-4. Use the `LAM+ LineScan QC` desktop shortcut created by the installer.
-5. If needed, run `Abrir_LAMplus.bat` from the application folder.
-
-The application runs locally and opens in a web browser. Keep the terminal window open while the application is running.
-
-## Run from source
-
-```bash
-python -m venv .venv
-# Activate the environment, then:
-python -m pip install -r requirements.txt
-streamlit run app.py
-```
-
-## Input data
-
-Avaatech color TXT exports with the measurement fields `Position[mm]`, `Red`, `Green`, `Blue`, `l*`, `a*`, and `b*` are expected. A matching Line Scan image can be attached for visual inspection. Supported image formats in the interface are PNG, JPG/JPEG, WEBP, TIF, and TIFF.
-
-## Outputs
-
-The application exports tab-delimited TXT files encoded as UTF-8 with BOM, a processing report, and a ZIP package of results. The export package contains composite QC, composite CLEAN, the processing report, and individual QC TXT files by section. It does not export XLSX spreadsheets or a composite PNG image.
-
-## Documentation
-
-- [`Manual_LAMplus_LineScan_QC.pdf`](Manual_LAMplus_LineScan_QC.pdf) — complete user manual.
-- [`Guia_Rapido.md`](Guia_Rapido.md) — quick workflow.
-- [`docs/SCIENTIFIC_METHOD.md`](docs/SCIENTIFIC_METHOD.md) — processing logic and assumptions.
-- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) — checks before public release.
-- [`ZENODO_METADATA_DRAFT.txt`](ZENODO_METADATA_DRAFT.txt) — metadata draft for Zenodo.
+4. Open the application using the `LAM+ LineScan QC` desktop shortcut.
+5. If needed, run `Abrir_LAMplus.bat` from the installation folder.
 
 ## Citation
 
-A formal citation will be available after the first Zenodo release and DOI assignment. Until then, cite the GitHub release and include the software version and access date.
+Please cite the specific software version used in your work. The Zenodo concept DOI represents all versions and resolves to the latest one:
+
+**Concept DOI:** https://doi.org/10.5281/zenodo.25088966
+
+Repository: https://github.com/ivenancio/LAMplus-LineScan-QC
+
+The version-specific DOI for v1.1.0 will be added after the Zenodo version is published.
 
 ## License
 
-This software is distributed under the **MIT License**. See [`LICENSE`](LICENSE) for the complete license text.
-
-## Contact
-
-Igor Martins Venancio Padilha de Oliveira  
-Laboratório de Análise Multiespectral e Inteligência Artificial para Sedimentos (LAM+), Universidade Federal Fluminense (UFF), Brazil  
-ORCID: https://orcid.org/0000-0003-3118-4247
+MIT License. See [LICENSE](LICENSE).

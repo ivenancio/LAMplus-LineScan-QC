@@ -1,22 +1,28 @@
-# Scientific method and processing logic
+# Scientific method and data handling
 
-## Purpose and inputs
-LAM+ LineScan QC organizes Avaatech Line Scan color measurements from multiple sediment-core sections, applies user-defined crop and manual QC intervals, and maps retained measurements to a physical composite depth coordinate. The input TXT is expected to contain the fields `Position[mm]`, `Red`, `Green`, `Blue`, `l*`, `a*`, and `b*`. A matching image (PNG, JPG/JPEG, WEBP, TIF, TIFF) may be associated with each section.
+LAM+ LineScan QC is a data organization, manual quality-control, visualization, and composite assembly utility for Avaatech Line Scan color measurements. It does not infer sedimentary processes or apply automated scientific classification.
 
-## Coordinate conventions
-`Position[mm]` is the local coordinate in the instrument TXT. `Local Origin` identifies the local coordinate origin used to align the section with its physical position.
+## Input data
+The application reads the seven measurement fields: `Position[mm]`, `Red`, `Green`, `Blue`, `l*`, `a*`, and `b*`. The associated Line Scan image is optional for numerical processing and is used for visual inspection and manual interval definition.
 
-`Composite_Position_mm = Real_Top_mm + (Position[mm] - Local_Origin_mm)`
+## Coordinate handling
+Each section is described by `Real Top`, `Real Base`, and `Local Origin`. Composite position is calculated as:
 
-Crop limits and manual QC intervals are expressed in local `Position[mm]`. `Real Top` and `Real Base` describe physical section placement/extent.
+`Composite Position = Real Top + (Local Position - Local Origin)`
 
-## Crop and QC
-Only measurements with local `Position[mm]` between `Crop Top` and `Crop Base`, inclusive, are retained for subsequent QC/compositing. The operator defines QC intervals and a reason. Measurements in those intervals receive `QC_Flag = 1`; other retained measurements receive `QC_Flag = 0`.
+Crop limits and manual QC intervals are expressed in the local TXT `Position[mm]` coordinate system.
 
-QC output retains both flags. CLEAN output retains only `QC_Flag = 0`. The software does not automatically identify cracks or disturbances.
+## Manual QC semantics
+The user defines QC intervals and assigns a reason and action:
+- `QC_Flag = 0`: not included in a manually flagged interval.
+- `QC_Flag = 1`: included in a manually flagged interval.
+- `QC_Action = MARK`: flagged measurements remain in CLEAN.
+- `QC_Action = EXCLUDE`: flagged measurements are excluded from CLEAN.
 
-## Data preservation and gaps
-Original RGB and CIELAB values are retained. The software does not interpolate, smooth, replace, or fill measurements. Natural gaps between physically positioned sections remain gaps; no synthetic observations are generated. Physical overlaps block export until the geometry is corrected.
+All cropped measurements are retained in the QC output. The CLEAN output excludes only `QC_Action = EXCLUDE`. The default action for new and legacy intervals is `EXCLUDE`.
 
-## User responsibility
-Users must verify file/image correspondence, local origin, physical top/base, crop boundaries, QC intervals, and composite geometry. Outputs should be checked before scientific interpretation or publication.
+## Data integrity
+Original RGB and CIELAB values are preserved. No interpolation, smoothing, automatic crack detection, replacement, or synthetic measurement generation is performed. Excluded intervals and natural physical gaps remain gaps in the CLEAN profile. Physical overlaps are reported and block export.
+
+## Interpretation
+QC interval selection and the choice between MARK and EXCLUDE are user decisions. The application records these decisions but does not determine whether a feature is scientifically invalid. Users remain responsible for reviewing image/data alignment, geometry, interval placement, and scientific suitability.

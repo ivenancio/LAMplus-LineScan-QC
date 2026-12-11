@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $Desktop = [Environment]::GetFolderPath('DesktopDirectory')
 if ([string]::IsNullOrWhiteSpace($Desktop)) { $Desktop = Join-Path $env:USERPROFILE 'Desktop' }
 if (-not (Test-Path -LiteralPath $Desktop)) { New-Item -ItemType Directory -Path $Desktop -Force | Out-Null }
-$ShortcutPath = Join-Path $Desktop 'LAM+ LineScan QC.lnk'
+$ShortcutPath = Join-Path $Desktop 'LAM+ LineScan QC v2 TEST.lnk'
 $Target = Join-Path $PSScriptRoot 'Abrir_LAMplus.bat'
 $Icon = Join-Path $PSScriptRoot 'lamplus.ico'
 if (-not (Test-Path -LiteralPath $Target)) { throw "Launcher not found: $Target" }

@@ -1,15 +1,32 @@
-# Guia rápido — LAM+ LineScan QC
+# Guia rápido — LAM+ LineScan QC v1.1.0
 
-1. **Cadastro de seções:** na primeira aba, informe o ID da seção, selecione o TXT de cores Avaatech e, se disponível, associe a imagem Line Scan correspondente. Confirme o cadastro. Repita para todas as seções do testemunho.
-2. **Geometria:** na aba Seções e QC, selecione a seção ativa e confira `Real Top`, `Real Base` e `Local Origin`. `Real Top` e `Real Base` posicionam a seção na sequência física; `Local Origin` alinha a coordenada local do TXT com a posição física.
-3. **Crop:** defina `Crop Top` e `Crop Base` usando a escala local `Position[mm]`.
-4. **QC manual:** insira os intervalos de qualidade reduzida na tabela, indicando início, fim e motivo (`CRACK`, `VOID`, `DISTURBANCE`, `LOW_QUALITY` ou `OTHER`). Clique em **Aplicar alterações de Crop e QC**.
-5. **Composite:** depois de revisar todas as seções, clique em **Gerar Composite**. Confira o perfil e a tabela de gaps/sobreposições. Gaps naturais são preservados; sobreposições bloqueiam a exportação.
-6. **Exportação:** na aba Exportação, clique em **Preparar arquivos para exportação**. Depois baixe Composite QC, Composite CLEAN, relatório de processamento ou ZIP completo.
+## 1. Cadastro
+1. Informe o identificador do projeto/testemunho.
+2. Cadastre cada seção com seu arquivo TXT do Avaatech.
+3. Associe a imagem Line Scan correspondente quando disponível.
 
-## Flags
+## 2. Geometria e recorte
+1. Confira `Real Top` e `Real Base` na sequência física.
+2. Confira `Local Origin`, que alinha a coordenada local do TXT ao topo físico.
+3. Defina `Crop Top` e `Crop Base` na coordenada local `Position[mm]`.
+4. Confira a imagem e o perfil de cor antes de aplicar o QC.
 
-- `Flag 0`: medição não marcada; permanece no QC e no CLEAN.
-- `Flag 1`: medição dentro de intervalo QC manual; permanece no QC e é excluída do CLEAN.
+A posição composta é calculada como `Real Top + (Local Position - Local Origin)`.
 
-O programa não executa detecção automática de cracks, não interpola, não suaviza e não substitui valores RGB/CIELAB. A exportação contém arquivos TXT; não são geradas planilhas XLSX nem imagem composta PNG.
+## 3. Intervalos QC manuais
+Cada intervalo requer início, fim, motivo e ação. Edite as linhas e clique em **Aplicar intervalos QC** para confirmar.
+
+- **Apenas marcar (`MARK`)**: define `QC_Flag = 1`, mas mantém os dados no perfil e no arquivo CLEAN.
+- **Excluir do CLEAN (`EXCLUDE`)**: define `QC_Flag = 1` e remove os dados do perfil e do arquivo CLEAN.
+- A ação padrão é `EXCLUDE`.
+- O arquivo QC mantém os dados marcados em ambos os casos.
+
+`Flag 1` indica que o intervalo foi sinalizado; a ação determina se os dados são excluídos do CLEAN.
+
+## 4. Composite e exportação
+1. Gere o Composite.
+2. Confira gaps e sobreposições físicas. Sobreposições bloqueiam a exportação.
+3. Selecione CIELAB ou RGB para visualizar o perfil.
+4. Prepare os arquivos de exportação e baixe os TXT ou o ZIP.
+
+O pacote de resultados contém Composite QC, Composite CLEAN, relatório de processamento e arquivos QC individuais por seção. Não contém imagens ou planilhas.

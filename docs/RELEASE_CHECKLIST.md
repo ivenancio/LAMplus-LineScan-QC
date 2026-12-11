@@ -1,15 +1,24 @@
-# Public release checklist
+# Release checklist — v1.1.0
 
-- [ ] Confirm author, affiliation, ORCID, repository URL, version, and release date.
-- [ ] Approve and add the selected software license.
-- [ ] Review repository for credentials, personal data, private paths, raw research data, and test data.
-- [ ] Confirm dependencies and tested Python version.
-- [ ] Perform a clean installation test on a separate Windows machine/account.
-- [ ] Test representative Avaatech TXT files and associated images.
-- [ ] Verify crop, local origin, physical geometry, gaps, overlap blocking, QC/CLEAN flags, and ZIP contents.
-- [ ] Confirm README, quick guide, and PDF manual match the released application.
-- [ ] Create a version tag and GitHub release.
-- [ ] Enable GitHub-Zenodo integration and archive that release.
-- [ ] Verify DOI and add it to README and CITATION.cff.
+## Application and package
+- [x] Build 08 runtime tested by the user on Windows.
+- [x] QC interval action supports MARK and EXCLUDE.
+- [x] QC retains all cropped measurements.
+- [x] CLEAN excludes only EXCLUDE intervals.
+- [x] Natural gaps remain unfilled; overlaps block export.
+- [x] Python syntax compilation checked for the prepared app source.
+- [ ] Upload the prepared `app.py` to the GitHub repository.
+- [ ] Verify the uploaded repository files and release archive match.
 
-Report only tests actually executed. Distinguish runtime tests, static checks, and pending user-side tests.
+## Documentation
+- [x] README (English and Portuguese) updated for MARK/EXCLUDE semantics.
+- [x] Quick guide and scientific method updated.
+- [x] Changelog prepared.
+- [x] Zenodo concept DOI recorded as 10.5281/zenodo.25088966.
+- [ ] Review the PDF manual against the v1.1.0 interface before including it in the final release.
+
+## Publication
+- [ ] Publish GitHub Release v1.1.0 after repository source is synchronized.
+- [ ] Create a new version from the existing Zenodo record.
+- [ ] Confirm the new version-specific DOI and the unchanged concept DOI.
+- [ ] Add the version-specific DOI to the citation metadata and release notes.
