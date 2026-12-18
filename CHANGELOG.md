@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.3.0 — Local projects and section-level autosave
+
+- Added local project creation and reopening from the sidebar.
+- Added project recovery on startup using the last opened project pointer.
+- Added a sidebar download for the projects and autosave guide.
+- Added on-demand download of a complete portable project ZIP.
+- Copies each imported original TXT and optional Line Scan image into the project folder once.
+- Added explicit **Finalize section and save** action; geometry and QC edits remain in memory until the section is finalized.
+- Persists finalized section metadata and QC intervals in a compact JSON manifest.
+- Uses atomic file replacement and keeps the previous manifest as a backup.
+- Loads saved TXT data when reopening a project and loads Line Scan images only when their section preview is opened.
+- Requires all sections to be finalized before generating the Composite; the Composite can be rebuilt from the saved sections after reopening.
+- Keeps the scientific processing workflow unchanged: manual QC, original measurements, physical gaps, and no interpolation or automatic crack detection.
+
 ## v1.2.0 — Interface, language consistency and user resources
 
 - Added the LAM+ logo to the persistent sidebar.

@@ -22,12 +22,23 @@ The application sidebar includes direct downloads for the current user guides an
 
 The videos include embedded captions. Separate subtitle files are not required.
 
+## Projects and saving
+
+1. In the sidebar, enter the project ID and core ID, then click **Create / open project**.
+2. The project is created under `Documents/LAMplus_Projects/<Project>_<Core>`.
+3. When a section is imported, its original TXT and optional image are copied to the project folder once.
+4. After editing geometry, Crop, and QC intervals, click **Finalize section and save**. This is the section autosave point.
+5. The last opened project is restored automatically on the next launch. You can also close a project and reopen it from the sidebar. The complete project-copy action creates a portable ZIP with the manifest and original source files.
+
+Saving uses a small JSON manifest, atomic writes, and a backup of the previous valid state. Images are not recopied on every save and are loaded on demand in the preview. If the computer shuts down before the current section is finalized, its pending edits may be lost; previously finalized sections and imported source files remain saved.
+
 ## Workflow
 
-1. **Add sections:** register a unique section ID and upload the Avaatech TXT/CSV file. The matching Line Scan image is optional for numerical processing.
-2. **Sections & QC:** set Real Top, Real Base, TXT Local Origin, Crop Top and Crop Base. Register manual QC intervals with a reason and action.
-3. **Composite:** assemble sections using physical geometry, inspect QC/CLEAN counts and profiles, and review gaps or overlaps.
-4. **Export:** prepare and download composite QC TXT, composite CLEAN TXT, processing report TXT, and the ZIP package.
+1. **Project:** create or open a project before registering sections.
+2. **Add sections:** register a unique section ID and upload the Avaatech TXT/CSV file. The matching Line Scan image is optional for numerical processing.
+3. **Sections & QC:** set Real Top, Real Base, TXT Local Origin, Crop Top and Crop Base. Register manual QC intervals and finalize the section to save.
+4. **Composite:** only finalized sections can be assembled. After reopening a project, rebuild the Composite from the saved sections.
+5. **Export:** prepare and download composite QC TXT, composite CLEAN TXT, processing report TXT, and the ZIP package. The sidebar can also download a complete ZIP copy of the project.
 
 ## QC semantics
 
@@ -49,7 +60,7 @@ The application does not interpolate, fill physical gaps, smooth, automatically 
 
 ## Version
 
-**v1.2.0** — bilingual interface refinements, sidebar logo, and integrated manuals/tutorials. See [CHANGELOG.md](CHANGELOG.md).
+**v1.3.0** — local project management, finalized-section autosave, and project recovery. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Citation and license
 

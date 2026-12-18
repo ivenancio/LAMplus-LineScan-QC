@@ -1,5 +1,6 @@
 from __future__ import annotations
-import io, csv, zipfile, re, base64, json, random
+import io, csv, zipfile, re, base64, json, random, os, shutil
+from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -17,9 +18,9 @@ REASON_LABEL={"CRACK":"Crack","VOID":"Void","DISTURBANCE":"Disturbance","LOW_QUA
 LANGS={"Português":"pt","English":"en"}
 T={
 "pt":{"title":"LAM+ LineScan QC","tag":"Controle de qualidade e composição de dados Avaatech Line Scan","project":"Identificação do projeto / testemunho","upload":"1 · Cadastro de seções","qc":"2 · Seções e QC","composite":"3 · Composite","export":"4 · Exportação","add":"Adicionar seção","sid":"Identificação da seção","txt":"Arquivo de cores Avaatech (TXT)","img":"Imagem Line Scan correspondente (opcional)","confirm":"Confirmar e adicionar seção","next":"Adicionar outra seção","loaded":"Seções cadastradas","active":"Seção ativa","geom":"Geometria física na sequência","rt":"Real Top (mm)","rb":"Real Base (mm)","origin":"Origem local do TXT (mm)","originhelp":"Primeira coordenada local do arquivo TXT. É usada para alinhar a coordenada local com o Real Top.","crop":"Recorte para análise","ct":"Crop Top (mm)","cb":"Crop Base (mm)","image":"Prévia da imagem e marcações QC","manual":"Intervalos QC manuais","start":"Início (mm)","end":"Fim (mm)","reason":"Motivo","action":"Ação","mark":"Apenas marcar","exclude":"Excluir da curva CLEAN","addint":"Adicionar intervalo","remove":"Remover seção","profile":"Perfil de cor da seção","make":"Gerar Composite","physicalgap":"Gaps físicos preservados","overlap":"Sobreposição detectada: exportação bloqueada","qcinfo":"Flag 0 = fora de intervalo QC · Flag 1 = intervalo sinalizado. MARK permanece no CLEAN; EXCLUDE é removido.","download":"Baixar pacote completo","language":"Idioma","none":"Nenhuma seção cadastrada.","saved":"Seção adicionada com sucesso.","select":"Selecione primeiro o TXT e associe a imagem correspondente antes de confirmar.","manualrecommended":"Recomendado: revise a imagem e cadastre os intervalos manualmente.","space":"Espaço de cor do perfil","lab":"CIELAB (L*, a*, b*)","rgb":"RGB (Red, Green, Blue)",
-"project_id":"ID do projeto","core_id":"ID do testemunho","section":"Seção","txt_file":"Arquivo TXT","image_file":"Imagem","measurements":"Medições","not_associated":"Não associada","remove_selected":"Remover seção selecionada","geom_help":"Real Top/Base definem a posição física na sequência. Crop Top/Base definem apenas o trecho usado na análise. Local Origin é a menor coordenada local encontrada no TXT.","offset":"Deslocamento do Composite atual","apply_geom":"Aplicar alterações de geometria e Crop","geom_saved":"Geometria e Crop atualizados.","manual_help":"Preencha ou edite todas as linhas e clique em Aplicar intervalos QC. A curva CLEAN só será atualizada depois da confirmação.","apply_qc":"✓ Aplicar intervalos QC","incomplete":"Há uma linha incompleta. Preencha Início, Fim e Motivo antes de aplicar.","numeric":"Início e Fim precisam conter valores numéricos válidos.","bounds":"Os intervalos precisam estar dentro da extensão local do TXT","qc_saved":"Intervalos QC aplicados. A curva CLEAN foi atualizada.","metrics":"Medições","clean":"CLEAN","excluded":"Excluídas do CLEAN","qc_records":"Registros QC","excluded_short":"Excluídos","composite_title":"Composite CLEAN","gap_note":"Gaps entre seções são preservados. Nenhuma interpolação ou detecção automática é aplicada; o QC é realizado manualmente.","generate_first":"Gere o Composite antes de exportar.","export_title":"Preparação dos arquivos","export_help":"A exportação gera somente arquivos TXT. Clique abaixo uma vez para prepará-los; depois, os botões de download reutilizam os arquivos prontos.","prepare":"Preparar arquivos para exportação","preparing":"Preparando arquivos TXT e pacote ZIP...","prepared":"Arquivos preparados. Os downloads abaixo não precisam recalcular os resultados.","download_qc":"Composite QC · TXT","download_clean":"Composite CLEAN · TXT","download_report":"Relatório de processamento · TXT","download_zip":"Baixar ZIP de resultados","prepare_hint":"Clique em Preparar arquivos para exportação para gerar os arquivos uma única vez.","duplicate":"ID de seção já existe. Escolha outro ID ou remova a seção anterior.","help":"Ajuda e materiais de apoio","manual_pt":"Manual do usuário · Português (PDF)","manual_en":"User manual · English (PDF)","video_pt":"Tutorial em vídeo · Português (MP4)","video_en":"Video tutorial · English (MP4)","intro":"Materiais de consulta rápida e tutoriais do LAM+ LineScan QC.","mark_legend":"Flag 1 · apenas marcado","hover_hint":"Passe o cursor sobre o perfil CLEAN para localizar a posição correspondente na imagem.","hover_label":"Passe o mouse no gráfico","position_label":"Posição[mm]","plot_local":"Profundidade local (mm)","plot_composite":"Profundidade composta (mm)","profile_lab":"Perfil CLEAN · L*, a*, b*","profile_rgb":"Perfil CLEAN · Red, Green, Blue","reason_crack":"Trinca","reason_void":"Vazio","reason_disturbance":"Perturbação","reason_low":"Baixa qualidade","reason_other":"Outro"},
+"project_id":"ID do projeto","core_id":"ID do testemunho","open_project":"Criar / abrir projeto","close_project":"Fechar projeto","prepare_project_copy":"Preparar cópia completa do projeto","download_project_copy":"Baixar cópia do projeto (.zip)","project_copy_help":"A cópia inclui os arquivos originais e o último estado salvo. Alterações ainda não finalizadas não entram no pacote.","finalize_before_close":"Finalize todas as seções antes de fechar o projeto.","project_open":"Projeto aberto","project_not_open":"Crie ou abra um projeto antes de adicionar seções.","project_required":"Preencha o ID do projeto e do testemunho.","project_created":"Projeto criado e pronto para uso.","project_loaded":"Projeto carregado. Estado salvo recuperado.","project_path":"Pasta do projeto","last_saved":"Último salvamento","finalize_section":"Finalizar seção e salvar","section_finalized":"Seção finalizada e salva com sucesso.","section_pending":"Esta seção tem alterações ainda não salvas. Finalize-a para registrar o estado atual.","all_sections_finalized":"Todas as seções precisam estar finalizadas antes de gerar o Composite.","save_error":"Não foi possível salvar o projeto. Os dados permanecem na sessão; verifique as permissões e o espaço em disco.","section":"Seção","txt_file":"Arquivo TXT","image_file":"Imagem","measurements":"Medições","not_associated":"Não associada","remove_selected":"Remover seção selecionada","geom_help":"Real Top/Base definem a posição física na sequência. Crop Top/Base definem apenas o trecho usado na análise. Local Origin é a menor coordenada local encontrada no TXT.","offset":"Deslocamento do Composite atual","apply_geom":"Aplicar alterações de geometria e Crop","geom_saved":"Geometria e Crop atualizados.","manual_help":"Preencha ou edite todas as linhas e clique em Aplicar intervalos QC. A curva CLEAN só será atualizada depois da confirmação.","apply_qc":"✓ Aplicar intervalos QC","incomplete":"Há uma linha incompleta. Preencha Início, Fim e Motivo antes de aplicar.","numeric":"Início e Fim precisam conter valores numéricos válidos.","bounds":"Os intervalos precisam estar dentro da extensão local do TXT","qc_saved":"Intervalos QC aplicados. A curva CLEAN foi atualizada.","metrics":"Medições","clean":"CLEAN","excluded":"Excluídas do CLEAN","qc_records":"Registros QC","excluded_short":"Excluídos","composite_title":"Composite CLEAN","gap_note":"Gaps entre seções são preservados. Nenhuma interpolação ou detecção automática é aplicada; o QC é realizado manualmente.","generate_first":"Gere o Composite antes de exportar.","export_title":"Preparação dos arquivos","export_help":"A exportação gera somente arquivos TXT. Clique abaixo uma vez para prepará-los; depois, os botões de download reutilizam os arquivos prontos.","prepare":"Preparar arquivos para exportação","preparing":"Preparando arquivos TXT e pacote ZIP...","prepared":"Arquivos preparados. Os downloads abaixo não precisam recalcular os resultados.","download_qc":"Composite QC · TXT","download_clean":"Composite CLEAN · TXT","download_report":"Relatório de processamento · TXT","download_zip":"Baixar ZIP de resultados","prepare_hint":"Clique em Preparar arquivos para exportação para gerar os arquivos uma única vez.","duplicate":"ID de seção já existe. Escolha outro ID ou remova a seção anterior.","help":"Ajuda e materiais de apoio","manual_pt":"Manual do usuário · Português (PDF)","manual_en":"User manual · English (PDF)","video_pt":"Tutorial em vídeo · Português (MP4)","video_en":"Video tutorial · English (MP4)","intro":"Materiais de consulta rápida e tutoriais do LAM+ LineScan QC.","project_guide":"Guia de projetos e salvamento automático (MD)","mark_legend":"Flag 1 · apenas marcado","hover_hint":"Passe o cursor sobre o perfil CLEAN para localizar a posição correspondente na imagem.","hover_label":"Passe o mouse no gráfico","position_label":"Posição[mm]","plot_local":"Profundidade local (mm)","plot_composite":"Profundidade composta (mm)","profile_lab":"Perfil CLEAN · L*, a*, b*","profile_rgb":"Perfil CLEAN · Red, Green, Blue","reason_crack":"Trinca","reason_void":"Vazio","reason_disturbance":"Perturbação","reason_low":"Baixa qualidade","reason_other":"Outro"},
 "en":{"title":"LAM+ LineScan QC","tag":"Avaatech Line Scan data quality control and compositing","project":"Project / core identifier","upload":"1 · Add sections","qc":"2 · Sections & QC","composite":"3 · Composite","export":"4 · Export","add":"Add section","sid":"Section identifier","txt":"Avaatech color file (TXT)","img":"Corresponding Line Scan image (optional)","confirm":"Confirm and add section","next":"Add another section","loaded":"Registered sections","active":"Active section","geom":"Physical geometry in the sequence","rt":"Real Top (mm)","rb":"Real Base (mm)","origin":"TXT local origin (mm)","originhelp":"First local coordinate in the TXT file. Aligns local coordinates with Real Top.","crop":"Analysis crop","ct":"Crop Top (mm)","cb":"Crop Base (mm)","image":"Image preview and QC overlays","manual":"Manual QC intervals","start":"Start (mm)","end":"End (mm)","reason":"Reason","action":"Action","mark":"Mark only","exclude":"Exclude from CLEAN curve","addint":"Add interval","remove":"Remove section","profile":"Section color profile","make":"Build Composite","physicalgap":"Physical gaps preserved","overlap":"Overlap detected: export blocked","qcinfo":"Flag 0 = outside QC intervals · Flag 1 = flagged interval. MARK remains in CLEAN; EXCLUDE is removed.","download":"Download complete package","language":"Language","none":"No sections registered.","saved":"Section added successfully.","select":"Select the TXT and its corresponding image before confirming.","manualrecommended":"Recommended: inspect the image and register intervals manually.","space":"Profile color space","lab":"CIELAB (L*, a*, b*)","rgb":"RGB (Red, Green, Blue)",
-"project_id":"Project ID","core_id":"Core ID","section":"Section","txt_file":"TXT file","image_file":"Image","measurements":"Measurements","not_associated":"Not associated","remove_selected":"Remove selected section","geom_help":"Real Top/Base define the physical position in the sequence. Crop Top/Base define only the interval used for analysis. Local Origin is the minimum local coordinate found in the TXT file.","offset":"Current Composite offset","apply_geom":"Apply geometry and Crop changes","geom_saved":"Geometry and Crop updated.","manual_help":"Fill in or edit all rows, then click Apply QC intervals. The CLEAN curve is updated only after confirmation.","apply_qc":"✓ Apply QC intervals","incomplete":"An incomplete row was found. Fill in Start, End, and Reason before applying.","numeric":"Start and End must contain valid numeric values.","bounds":"Intervals must fall within the local TXT extent","qc_saved":"QC intervals applied. The CLEAN curve has been updated.","metrics":"Measurements","clean":"CLEAN","excluded":"Excluded from CLEAN","qc_records":"QC records","excluded_short":"Excluded","composite_title":"Composite CLEAN","gap_note":"Gaps between sections are preserved. No interpolation or automatic detection is applied; QC is performed manually.","generate_first":"Build the Composite before exporting.","export_title":"File preparation","export_help":"Only TXT files are exported. Click below once to prepare them; the download buttons will then reuse the prepared files.","prepare":"Prepare files for export","preparing":"Preparing TXT files and ZIP package...","prepared":"Files are ready. Downloads below will not recalculate the results.","download_qc":"Composite QC · TXT","download_clean":"Composite CLEAN · TXT","download_report":"Processing report · TXT","download_zip":"Download results ZIP","prepare_hint":"Click Prepare files for export to generate the files once.","duplicate":"This section ID already exists. Choose another ID or remove the existing section.","help":"Help & Resources","manual_pt":"User manual · Portuguese (PDF)","manual_en":"User manual · English (PDF)","video_pt":"Video tutorial · Portuguese (MP4)","video_en":"Video tutorial · English (MP4)","intro":"Quick reference materials and tutorials for LAM+ LineScan QC.","mark_legend":"Flag 1 · marked only","hover_hint":"Hover over the CLEAN profile to locate the corresponding position in the image.","hover_label":"Hover over the plot","position_label":"Position [mm]","plot_local":"Local depth (mm)","plot_composite":"Composite depth (mm)","profile_lab":"CLEAN profile · L*, a*, b*","profile_rgb":"CLEAN profile · Red, Green, Blue","reason_crack":"Crack","reason_void":"Void","reason_disturbance":"Disturbance","reason_low":"Low quality","reason_other":"Other"}}
+"project_id":"Project ID","core_id":"Core ID","open_project":"Create / open project","close_project":"Close project","prepare_project_copy":"Prepare complete project copy","download_project_copy":"Download project copy (.zip)","project_copy_help":"The copy includes original files and the latest saved state. Pending edits that have not been finalized are not included.","finalize_before_close":"Finalize all sections before closing the project.","project_open":"Project open","project_not_open":"Create or open a project before adding sections.","project_required":"Enter both the project ID and core ID.","project_created":"Project created and ready.","project_loaded":"Project loaded. Saved state restored.","project_path":"Project folder","last_saved":"Last saved","finalize_section":"Finalize section and save","section_finalized":"Section finalized and saved successfully.","section_pending":"This section has unsaved changes. Finalize it to save the current state.","all_sections_finalized":"All sections must be finalized before building the Composite.","save_error":"The project could not be saved. Data remain in the session; check permissions and available disk space.","section":"Section","txt_file":"TXT file","image_file":"Image","measurements":"Measurements","not_associated":"Not associated","remove_selected":"Remove selected section","geom_help":"Real Top/Base define the physical position in the sequence. Crop Top/Base define only the interval used for analysis. Local Origin is the minimum local coordinate found in the TXT file.","offset":"Current Composite offset","apply_geom":"Apply geometry and Crop changes","geom_saved":"Geometry and Crop updated.","manual_help":"Fill in or edit all rows, then click Apply QC intervals. The CLEAN curve is updated only after confirmation.","apply_qc":"✓ Apply QC intervals","incomplete":"An incomplete row was found. Fill in Start, End, and Reason before applying.","numeric":"Start and End must contain valid numeric values.","bounds":"Intervals must fall within the local TXT extent","qc_saved":"QC intervals applied. The CLEAN curve has been updated.","metrics":"Measurements","clean":"CLEAN","excluded":"Excluded from CLEAN","qc_records":"QC records","excluded_short":"Excluded","composite_title":"Composite CLEAN","gap_note":"Gaps between sections are preserved. No interpolation or automatic detection is applied; QC is performed manually.","generate_first":"Build the Composite before exporting.","export_title":"File preparation","export_help":"Only TXT files are exported. Click below once to prepare them; the download buttons will then reuse the prepared files.","prepare":"Prepare files for export","preparing":"Preparing TXT files and ZIP package...","prepared":"Files are ready. Downloads below will not recalculate the results.","download_qc":"Composite QC · TXT","download_clean":"Composite CLEAN · TXT","download_report":"Processing report · TXT","download_zip":"Download results ZIP","prepare_hint":"Click Prepare files for export to generate the files once.","duplicate":"This section ID already exists. Choose another ID or remove the existing section.","help":"Help & Resources","manual_pt":"User manual · Portuguese (PDF)","manual_en":"User manual · English (PDF)","video_pt":"Video tutorial · Portuguese (MP4)","video_en":"Video tutorial · English (MP4)","intro":"Quick reference materials and tutorials for LAM+ LineScan QC.","project_guide":"Projects and autosave guide (MD)","mark_legend":"Flag 1 · marked only","hover_hint":"Hover over the CLEAN profile to locate the corresponding position in the image.","hover_label":"Hover over the plot","position_label":"Position [mm]","plot_local":"Local depth (mm)","plot_composite":"Composite depth (mm)","profile_lab":"CLEAN profile · L*, a*, b*","profile_rgb":"CLEAN profile · Red, Green, Blue","reason_crack":"Crack","reason_void":"Void","reason_disturbance":"Disturbance","reason_low":"Low quality","reason_other":"Other"}}
 def tr(k): return T[st.session_state.get('lang','pt')].get(k,k)
 
 # Approved, discreet LAM+ messages (v1.2.0).
@@ -57,6 +58,201 @@ def fun(stage):
     lang = st.session_state.get('lang', 'pt')
     return random.choice(FUNNY[stage]['en' if lang == 'en' else 'pt'])
 def safe(s): return re.sub(r'[^A-Za-z0-9_.-]+','_',str(s)).strip('_') or 'Section'
+
+# Local project persistence (v1.3.0)
+PROJECT_ROOT = Path.home() / "Documents" / "LAMplus_Projects"
+APP_STATE_DIR = Path.home() / ".lamplus_linescan_qc"
+LAST_PROJECT_FILE = APP_STATE_DIR / "last_project.json"
+PROJECT_SCHEMA_VERSION = 1
+
+def _atomic_write_bytes(path, payload):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        f.write(payload)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+def _atomic_write_json(path, data, keep_backup=True):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    if keep_backup and path.exists():
+        shutil.copy2(path, path.with_suffix(path.suffix + ".bak"))
+    os.replace(tmp, path)
+
+def _project_folder(project, core):
+    return PROJECT_ROOT / f"{safe(project)}_{safe(core)}"
+
+def _section_record(sec):
+    return {
+        "id": sec["id"], "txt_name": sec["txt_name"],
+        "image_name": sec.get("image_name"),
+        "txt_relpath": sec["txt_relpath"],
+        "image_relpath": sec.get("image_relpath"),
+        "measurement_count": int(sec.get("measurement_count", len(sec["raw"]) if sec.get("raw") is not None else 0)),
+        "real_top": float(sec["real_top"]), "real_base": float(sec["real_base"]),
+        "local_origin": float(sec["local_origin"]),
+        "crop_top": float(sec["crop_top"]), "crop_base": float(sec["crop_base"]),
+        "intervals": sec["intervals"].fillna("").to_dict("records"),
+        "finalized": bool(sec.get("finalized", False)),
+    }
+
+def _write_project_manifest():
+    project_path = Path(st.session_state.active_project_path)
+    manifest = {
+        "schema_version": PROJECT_SCHEMA_VERSION,
+        "project": st.session_state.active_project_name or st.session_state.project,
+        "core": st.session_state.active_core_name or st.session_state.core,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "composite_generated_at": st.session_state.get("composite_generated_at"),
+        "sections": list(st.session_state.committed_sections.values()),
+    }
+    _atomic_write_json(project_path / "project.json", manifest)
+    st.session_state.last_saved_at = manifest["updated_at"]
+    st.session_state.pop("project_copy_zip", None)
+    try:
+        APP_STATE_DIR.mkdir(parents=True, exist_ok=True)
+        _atomic_write_json(LAST_PROJECT_FILE, {"path": str(project_path)}, keep_backup=False)
+    except OSError as pointer_error:
+        st.session_state.project_notice = f"Project saved, but automatic startup recovery could not be updated: {pointer_error}"
+
+def _store_section_assets(sec, project_path):
+    section_dir = project_path / "sections" / safe(sec["id"])
+    section_dir.mkdir(parents=True, exist_ok=True)
+    txt_rel = (Path("sections") / safe(sec["id"]) / "original.txt").as_posix()
+    txt_path = project_path / txt_rel
+    if not txt_path.exists():
+        _atomic_write_bytes(txt_path, sec["raw_bytes"])
+    image_rel = None
+    if sec.get("image_bytes") is not None:
+        ext = Path(sec.get("image_name") or "image.tif").suffix.lower()
+        if ext not in {".tif", ".tiff", ".png", ".jpg", ".jpeg", ".webp"}:
+            ext = ".img"
+        image_rel = (Path("sections") / safe(sec["id"]) / f"linescan{ext}").as_posix()
+        image_path = project_path / image_rel
+        if not image_path.exists():
+            _atomic_write_bytes(image_path, sec["image_bytes"])
+    sec["txt_relpath"] = txt_rel
+    sec["image_relpath"] = image_rel
+    sec["image_path"] = str(project_path / image_rel) if image_rel else None
+    sec["raw_path"] = str(txt_path)
+
+def _load_project(project_path, update_widget_ids=False):
+    project_path = Path(project_path)
+    manifest_path = project_path / "project.json"
+    used_backup = False
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        backup = manifest_path.with_suffix(manifest_path.suffix + ".bak")
+        if not backup.exists():
+            raise ValueError("Project manifest is unreadable and no valid backup was found.")
+        manifest = json.loads(backup.read_text(encoding="utf-8"))
+        used_backup = True
+    if manifest.get("schema_version") != PROJECT_SCHEMA_VERSION:
+        raise ValueError("Unsupported project schema version.")
+    if used_backup:
+        # Restore the last valid manifest before any subsequent save can rotate backups.
+        _atomic_write_json(manifest_path, manifest, keep_backup=False)
+    sections = {}
+    committed = {}
+    for record in manifest.get("sections", []):
+        txt_path = project_path / record["txt_relpath"]
+        if not txt_path.is_file():
+            raise FileNotFoundError(f"Missing source TXT for section {record['id']}: {txt_path}")
+        image_rel = record.get("image_relpath")
+        image_path = project_path / image_rel if image_rel and (project_path / image_rel).is_file() else None
+        intervals = pd.DataFrame(record.get("intervals", []),
+                                 columns=["Start_mm", "End_mm", "Reason", "Action"])
+        sec = {
+            "id": record["id"], "txt_name": record["txt_name"],
+            "image_name": record.get("image_name"), "header": [], "metadata": [],
+            "raw": None, "raw_bytes": None, "raw_path": str(txt_path),
+            "measurement_count": int(record.get("measurement_count", 0)),
+            "image_bytes": None, "image_path": str(image_path) if image_path else None,
+            "txt_relpath": record["txt_relpath"], "image_relpath": image_rel,
+            "real_top": float(record["real_top"]), "real_base": float(record["real_base"]),
+            "local_origin": float(record["local_origin"]),
+            "crop_top": float(record["crop_top"]), "crop_base": float(record["crop_base"]),
+            "intervals": intervals, "candidates": pd.DataFrame(),
+            "finalized": bool(record.get("finalized", False)),
+        }
+        sections[sec["id"]] = sec
+        committed[sec["id"]] = record
+    st.session_state.sections = sections
+    st.session_state.committed_sections = committed
+    if update_widget_ids:
+        st.session_state.project = manifest.get("project", project_path.name)
+        st.session_state.core = manifest.get("core", "")
+    st.session_state.active_project_path = str(project_path)
+    st.session_state.active_project_name = manifest.get("project", project_path.name)
+    st.session_state.active_core_name = manifest.get("core", "")
+    st.session_state.last_saved_at = manifest.get("updated_at")
+    st.session_state.composite_generated_at = manifest.get("composite_generated_at")
+    for key in ("qc", "clean", "gaps", "overlaps", "export_artifacts", "project_copy_zip"):
+        st.session_state.pop(key, None)
+    try:
+        APP_STATE_DIR.mkdir(parents=True, exist_ok=True)
+        _atomic_write_json(LAST_PROJECT_FILE, {"path": str(project_path)}, keep_backup=False)
+    except OSError as pointer_error:
+        st.session_state.project_notice = f"Project loaded, but automatic startup recovery could not be updated: {pointer_error}"
+
+def _create_or_open_project(project, core):
+    project_path = _project_folder(project, core)
+    project_path.mkdir(parents=True, exist_ok=True)
+    manifest_path = project_path / "project.json"
+    if manifest_path.exists():
+        _load_project(project_path)
+    else:
+        st.session_state.sections = {}
+        st.session_state.committed_sections = {}
+        st.session_state.active_project_path = str(project_path)
+        st.session_state.active_project_name = project
+        st.session_state.active_core_name = core
+        st.session_state.last_saved_at = None
+        st.session_state.composite_generated_at = None
+        _write_project_manifest()
+    return project_path
+
+def _save_imported_section(sec):
+    project_path = Path(st.session_state.active_project_path)
+    _store_section_assets(sec, project_path)
+    sec["finalized"] = False
+    st.session_state.committed_sections[sec["id"]] = _section_record(sec)
+    sec["raw_bytes"] = None
+    sec["image_bytes"] = None
+    st.session_state.composite_generated_at = None
+    _write_project_manifest()
+
+def _finalize_section(sec):
+    # Validate first, then commit transactionally. A failed disk write must not
+    # make the in-memory UI claim that an unsaved section was finalized.
+    process(sec)
+    sid = sec["id"]
+    previous_record = st.session_state.committed_sections.get(sid)
+    previous_finalized = bool(sec.get("finalized", False))
+    previous_composite = st.session_state.get("composite_generated_at")
+    sec["finalized"] = True
+    st.session_state.committed_sections[sid] = _section_record(sec)
+    st.session_state.composite_generated_at = None
+    try:
+        _write_project_manifest()
+    except Exception:
+        sec["finalized"] = previous_finalized
+        if previous_record is None:
+            st.session_state.committed_sections.pop(sid, None)
+        else:
+            st.session_state.committed_sections[sid] = previous_record
+        st.session_state.composite_generated_at = previous_composite
+        raise
+
 def parse_txt(file):
     raw=file.getvalue() if hasattr(file,'getvalue') else Path(file).read_bytes(); lines=raw.decode('utf-8-sig',errors='replace').splitlines()
     if len(lines)<3: raise ValueError('Invalid TXT: expected header, metadata, and data rows.' if st.session_state.get('lang')=='en' else 'TXT inválido: esperado cabeçalho, metadados e dados.')
@@ -66,12 +262,30 @@ def parse_txt(file):
     df=df.dropna(subset=['Position[mm]']).sort_values('Position[mm]').drop_duplicates('Position[mm]').reset_index(drop=True)
     if df.empty: raise ValueError('No valid measurements found.' if st.session_state.get('lang')=='en' else 'Nenhuma medição válida encontrada.')
     return header,meta,df,raw
+def _ensure_section_data(sec):
+    if sec.get('raw') is None:
+        raw_path = sec.get('raw_path')
+        if not raw_path:
+            raise FileNotFoundError(f"Original TXT path is not available for section {sec['id']}.")
+        raw_bytes = Path(raw_path).read_bytes()
+        header, metadata, raw_df, _ = parse_txt(io.BytesIO(raw_bytes))
+        sec['header'], sec['metadata'], sec['raw'] = header, metadata, raw_df
+        sec['measurement_count'] = len(raw_df)
+    return sec['raw']
+
+def _release_section_data(sec):
+    sec['raw'] = None
+    sec['raw_bytes'] = None
+    sec['image_bytes'] = None
+    sec['header'] = []
+    sec['metadata'] = []
+
 def make_section(sid,txt,img):
     h,m,d,raw=parse_txt(txt); name=txt.name
     match=re.search(r'(?<!\d)(\d+)-(\d+)mm',name,re.I)
     rt=float(match.group(1)) if match else float(d['Position[mm]'].min()); rb=float(match.group(2)) if match else float(d['Position[mm]'].max())
     origin=float(d['Position[mm]'].min()); span=rb-rt
-    return {'id':sid,'txt_name':name,'image_name':img.name if img else None,'header':h,'metadata':m,'raw':d,'raw_bytes':raw,'image_bytes':img.getvalue() if img else None,'real_top':rt,'real_base':rb,'local_origin':origin,'crop_top':origin,'crop_base':min(float(d['Position[mm]'].max()),origin+span),'intervals':pd.DataFrame(columns=['Start_mm','End_mm','Reason','Action']),'candidates':pd.DataFrame()}
+    return {'id':sid,'txt_name':name,'image_name':img.name if img else None,'header':h,'metadata':m,'raw':d,'raw_bytes':raw,'raw_path':None,'measurement_count':len(d),'image_bytes':img.getvalue() if img else None,'real_top':rt,'real_base':rb,'local_origin':origin,'crop_top':origin,'crop_base':min(float(d['Position[mm]'].max()),origin+span),'intervals':pd.DataFrame(columns=['Start_mm','End_mm','Reason','Action']),'candidates':pd.DataFrame()}
 @st.cache_data(show_spinner=False, max_entries=24)
 def process_cached(raw, crop_top, crop_base, local_origin, real_top, real_base, interval_records):
     d=raw.loc[raw['Position[mm]'].between(float(crop_top),float(crop_base),inclusive='both')].copy()
@@ -90,7 +304,7 @@ def process(sec):
     lo,hi=float(sec['crop_top']),float(sec['crop_base']); origin=float(sec['local_origin'])
     if lo>=hi: raise ValueError((f"{sec['id']}: Crop Top must be lower than Crop Base." if st.session_state.get('lang')=='en' else f"{sec['id']}: Crop Top precisa ser menor que Crop Base."))
     if sec['real_top']>=sec['real_base']: raise ValueError((f"{sec['id']}: Real Top must be lower than Real Base." if st.session_state.get('lang')=='en' else f"{sec['id']}: Real Top precisa ser menor que Real Base."))
-    raw=sec['raw']
+    raw=_ensure_section_data(sec)
     if lo<raw['Position[mm]'].min()-1e-6 or hi>raw['Position[mm]'].max()+1e-6: raise ValueError('Crop is outside the TXT data range.' if st.session_state.get('lang')=='en' else 'Recorte fora dos dados TXT.')
     if lo<origin-1e-6 or hi>origin+(sec['real_base']-sec['real_top'])+1e-6: raise ValueError('Crop exceeds the physical section extent.' if st.session_state.get('lang')=='en' else 'Recorte excede a extensão física da seção.')
     records=sec['intervals'].dropna(subset=['Start_mm','End_mm','Reason']).to_dict('records')
@@ -245,14 +459,81 @@ def overlay_image(sec):
         draw.rectangle((a,0,b,h),fill=(255,35,35,65),outline=(255,40,40,210),width=1)
     return im
 
+def _build_project_copy():
+    project_path = Path(st.session_state.active_project_path)
+    buff = io.BytesIO()
+    with zipfile.ZipFile(buff, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+        for file_path in project_path.rglob("*"):
+            if not file_path.is_file() or file_path.name.endswith(".tmp"):
+                continue
+            archive.write(file_path, arcname=file_path.relative_to(project_path.parent))
+    return buff.getvalue()
+
 # session state
-for k,v in {'sections':{},'project':'','core':'','lang':'pt','draft_id':'','draft_txt_sig':''}.items():
+for k,v in {'sections':{},'committed_sections':{},'project':'','core':'','lang':'pt',
+            'draft_id':'','draft_txt_sig':'','active_project_path':None,'active_project_name':None,'active_core_name':None,
+            'last_saved_at':None,'composite_generated_at':None,'project_notice':None}.items():
     if k not in st.session_state: st.session_state[k]=v
+
+# Recover the last opened project on startup. Image files are loaded lazily only
+# when their section is viewed, keeping startup memory and I/O low.
+if not st.session_state.active_project_path and LAST_PROJECT_FILE.exists():
+    try:
+        _last = json.loads(LAST_PROJECT_FILE.read_text(encoding='utf-8'))
+        _last_path = Path(_last.get('path', ''))
+        if _last_path.exists() and (_last_path / 'project.json').exists():
+            _load_project(_last_path, update_widget_ids=True)
+            st.session_state.project_notice = tr('project_loaded')
+    except Exception as _restore_error:
+        st.session_state.project_notice = f"Project recovery warning: {_restore_error}"
 with st.sidebar:
     st.selectbox(tr('language'),list(LANGS),index=0 if st.session_state.lang=='pt' else 1,key='lang_choice',on_change=lambda:st.session_state.update(lang=LANGS[st.session_state.lang_choice]))
     st.subheader(tr('project'))
-    st.text_input(tr('project_id'),key='project',placeholder=('e.g. DGL1905' if st.session_state.lang=='en' else 'Ex.: DGL1905'))
-    st.text_input(tr('core_id'),key='core',placeholder=('e.g. T1' if st.session_state.lang=='en' else 'Ex.: T1'))
+    _project_is_open = bool(st.session_state.active_project_path)
+    st.text_input(tr('project_id'),key='project',disabled=_project_is_open,placeholder=('e.g. DGL1905' if st.session_state.lang=='en' else 'Ex.: DGL1905'))
+    st.text_input(tr('core_id'),key='core',disabled=_project_is_open,placeholder=('e.g. T1' if st.session_state.lang=='en' else 'Ex.: T1'))
+    if not _project_is_open:
+        if st.button(tr('open_project'),type='primary',use_container_width=True):
+            if not st.session_state.project.strip() or not st.session_state.core.strip():
+                st.error(tr('project_required'))
+            else:
+                try:
+                    _existing = _project_folder(st.session_state.project, st.session_state.core).exists()
+                    _create_or_open_project(st.session_state.project.strip(), st.session_state.core.strip())
+                    st.session_state.project_notice = tr('project_loaded') if _existing else tr('project_created')
+                    st.rerun()
+                except Exception as _project_error:
+                    st.error(f"{tr('save_error')} ({_project_error})")
+    else:
+        st.caption(f"{tr('project_open')}: {st.session_state.active_project_name} / {st.session_state.active_core_name}")
+        st.caption(f"{tr('project_path')}: {st.session_state.active_project_path}")
+        if st.session_state.last_saved_at:
+            st.caption(f"{tr('last_saved')}: {st.session_state.last_saved_at}")
+        st.caption(tr('project_copy_help'))
+        if st.button(tr('prepare_project_copy'),use_container_width=True):
+            try:
+                st.session_state.project_copy_zip = _build_project_copy()
+            except Exception as _copy_error:
+                st.error(f"{tr('save_error')} ({_copy_error})")
+        if st.session_state.get('project_copy_zip'):
+            _copy_name = f"{safe(st.session_state.active_project_name)}_{safe(st.session_state.active_core_name)}_project.zip"
+            st.download_button(tr('download_project_copy'),st.session_state.project_copy_zip,_copy_name,'application/zip',use_container_width=True)
+        if st.button(tr('close_project'),use_container_width=True):
+            if any(not section.get('finalized', False) for section in st.session_state.sections.values()):
+                st.error(tr('finalize_before_close'))
+            else:
+                LAST_PROJECT_FILE.unlink(missing_ok=True)
+                st.session_state.active_project_path = None
+                st.session_state.active_project_name = None
+                st.session_state.active_core_name = None
+                st.session_state.sections = {}
+                st.session_state.committed_sections = {}
+                for _key in ('qc','clean','gaps','overlaps','export_artifacts','project_copy_zip'):
+                    st.session_state.pop(_key,None)
+                st.rerun()
+    if st.session_state.project_notice:
+        st.info(st.session_state.project_notice)
+        st.session_state.project_notice = None
     st.caption(tr('qcinfo'))
     st.divider()
     st.markdown('### '+tr('help'))
@@ -262,6 +543,7 @@ with st.sidebar:
     st.download_button(tr('manual_en'),(_res/'Manual_LAMplus_LineScan_QC_EN.pdf').read_bytes(),'LAMplus_LineScan_QC_Manual_EN.pdf','application/pdf',use_container_width=True)
     st.download_button(tr('video_pt'),(_res/'LAMplus_Tutorial_PT.mp4').read_bytes(),'LAMplus_LineScan_QC_Tutorial_PT.mp4','video/mp4',use_container_width=True)
     st.download_button(tr('video_en'),(_res/'LAMplus_Tutorial_EN.mp4').read_bytes(),'LAMplus_LineScan_QC_Tutorial_EN.mp4','video/mp4',use_container_width=True)
+    st.download_button(tr('project_guide'),(Path(__file__).parent/'PROJECTS_AND_AUTOSAVE.md').read_bytes(),'LAMplus_Projects_and_Autosave.md','text/markdown',use_container_width=True)
 st.title(tr('title')); st.caption(tr('tag'))
 tabs=st.tabs([tr('upload'),tr('qc'),tr('composite'),tr('export')])
 with tabs[0]:
@@ -273,6 +555,7 @@ with tabs[0]:
         submit=st.form_submit_button(tr('confirm'),type='primary')
     if submit:
         if not txt: st.error(tr('select'))
+        elif not st.session_state.active_project_path: st.error(tr('project_not_open'))
         else:
             suggested=sid.strip()
             if not suggested:
@@ -280,22 +563,46 @@ with tabs[0]:
             if suggested in st.session_state.sections: st.error(tr('duplicate'))
             else:
                 try:
-                    st.session_state.sections[suggested]=make_section(suggested,txt,img)
+                    _new_section = make_section(suggested,txt,img)
+                    st.session_state.sections[suggested] = _new_section
+                    _save_imported_section(_new_section)
                     st.session_state.pop('qc',None); st.session_state.pop('export_artifacts',None)
-                    st.success(tr('saved')+(f' {suggested} · {len(st.session_state.sections[suggested]["raw"]):,} measurements.' if st.session_state.lang=='en' else f' {suggested} · {len(st.session_state.sections[suggested]["raw"]):,} medições.'))
-                except Exception as e: st.error(str(e))
+                    st.success(tr('saved')+(f' {suggested} · {len(_new_section["raw"]):,} measurements.' if st.session_state.lang=='en' else f' {suggested} · {len(_new_section["raw"]):,} medições.'))
+                except Exception as e:
+                    st.session_state.sections.pop(suggested, None)
+                    st.session_state.committed_sections.pop(suggested, None)
+                    if st.session_state.active_project_path:
+                        shutil.rmtree(Path(st.session_state.active_project_path) / 'sections' / safe(suggested), ignore_errors=True)
+                    st.error(f"{tr('save_error')} ({e})")
     if st.session_state.sections:
         st.markdown('#### '+tr('loaded'))
-        st.dataframe(pd.DataFrame([{tr('section'):s['id'],tr('txt_file'):s['txt_name'],tr('image_file'):s['image_name'] or tr('not_associated'),tr('measurements'):len(s['raw'])} for s in st.session_state.sections.values()]),use_container_width=True,hide_index=True)
+        st.dataframe(pd.DataFrame([{tr('section'):s['id'],tr('txt_file'):s['txt_name'],tr('image_file'):s['image_name'] or tr('not_associated'),tr('measurements'):s.get('measurement_count', len(s['raw']) if s.get('raw') is not None else 0)} for s in st.session_state.sections.values()]),use_container_width=True,hide_index=True)
         remove=st.selectbox(tr('remove'),list(st.session_state.sections),key='remove_section')
         if st.button(tr('remove_selected')):
-            del st.session_state.sections[remove]; st.session_state.pop('qc',None); st.session_state.pop('export_artifacts',None); st.rerun()
+            _removed_section = st.session_state.sections.pop(remove)
+            _removed_record = st.session_state.committed_sections.pop(remove, None)
+            _removed_composite = st.session_state.get('composite_generated_at')
+            st.session_state.composite_generated_at = None
+            try:
+                _write_project_manifest()
+                shutil.rmtree(Path(st.session_state.active_project_path) / 'sections' / safe(remove), ignore_errors=True)
+                st.session_state.pop('qc',None); st.session_state.pop('export_artifacts',None)
+                st.rerun()
+            except Exception as e:
+                st.session_state.sections[remove] = _removed_section
+                if _removed_record is not None:
+                    st.session_state.committed_sections[remove] = _removed_record
+                st.session_state.composite_generated_at = _removed_composite
+                st.error(f"{tr('save_error')} ({e})")
     else: st.info(tr('none'))
 with tabs[1]:
     if not st.session_state.sections: st.info(tr('none'))
     else:
         sid=st.selectbox(tr('active'),list(st.session_state.sections),key='active_section')
-        sec=st.session_state.sections[sid]; raw=sec['raw']; mn=float(raw['Position[mm]'].min()); mx=float(raw['Position[mm]'].max())
+        for _other_id, _other_sec in st.session_state.sections.items():
+            if _other_id != sid:
+                _release_section_data(_other_sec)
+        sec=st.session_state.sections[sid]; raw=_ensure_section_data(sec); mn=float(raw['Position[mm]'].min()); mx=float(raw['Position[mm]'].max())
         st.markdown('#### '+tr('geom'))
         st.caption(tr('geom_help'))
         with st.form(f'edit_geometry_{sid}'):
@@ -312,6 +619,8 @@ with tabs[1]:
         if apply_geometry:
             sec['real_top']=float(rt); sec['real_base']=float(rb); sec['local_origin']=float(origin)
             sec['crop_top']=float(ct); sec['crop_base']=float(cb)
+            sec['finalized'] = False
+            st.session_state.composite_generated_at = None
             st.session_state.pop('qc',None); st.session_state.pop('export_artifacts',None)
             st.success(tr('geom_saved'))
         st.markdown('#### '+tr('manual'))
@@ -348,12 +657,20 @@ with tabs[1]:
                 st.error(f"{tr('bounds')} ({mn:.3f}–{mx:.3f} mm).")
             else:
                 sec['intervals']=candidate.reset_index(drop=True)
+                sec['finalized'] = False
+                st.session_state.composite_generated_at = None
                 st.session_state.pop(editor_key,None)
                 st.session_state.pop('qc',None); st.session_state.pop('export_artifacts',None)
                 st.success(tr('qc_saved'))
                 st.rerun()
+        if sec.get('finalized'):
+            st.success(tr('section_finalized'))
+        else:
+            st.warning(tr('section_pending'))
         st.markdown('#### '+tr('image'))
         try:
+            if sec.get('image_path') and sec.get('image_bytes') is None:
+                sec['image_bytes'] = Path(sec['image_path']).read_bytes()
             pr=process(sec)
             m1,m2,m3=st.columns(3); m1.metric(tr('metrics'),f'{len(pr):,}')
             m2.metric(tr('clean'),f'{(~pr.QC_Action.eq("EXCLUDE")).sum():,}')
@@ -363,33 +680,53 @@ with tabs[1]:
             linked_preview(sec,pr,space=profile_space)
         except Exception as e: st.error(str(e))
         st.caption(tr('manualrecommended'))
+        if st.button(tr('finalize_section'),type='primary',key=f'finalize_section_{sid}'):
+            try:
+                _finalize_section(sec)
+                st.success(tr('section_finalized'))
+                st.rerun()
+            except Exception as e:
+                st.error(f"{tr('save_error')} ({e})")
 with tabs[2]:
-    if not st.session_state.sections: st.info(tr('none'))
-    elif st.button(tr('make'),type='primary'):
-        ordered=sorted(st.session_state.sections.values(),key=lambda x:x['real_top']); gaps=[];over=[]
-        for a,b in zip(ordered,ordered[1:]):
-            delta=float(b['real_top'])-float(a['real_base'])
-            if delta>1e-6:gaps.append({'After' if st.session_state.lang=='en' else 'Depois':a['id'],'Before' if st.session_state.lang=='en' else 'Antes':b['id'],'Start' if st.session_state.lang=='en' else 'Início':a['real_base'],'End' if st.session_state.lang=='en' else 'Fim':b['real_top'],'Gap_mm':delta})
-            elif delta< -1e-6:over.append({'Section A' if st.session_state.lang=='en' else 'Seção A':a['id'],'Section B' if st.session_state.lang=='en' else 'Seção B':b['id'],'Overlap_mm' if st.session_state.lang=='en' else 'Sobreposição_mm':-delta})
-        qc=pd.concat([process(s) for s in ordered],ignore_index=True).sort_values('Composite_Position_mm').reset_index(drop=True)
-        clean=qc[~qc.QC_Action.eq('EXCLUDE')].copy().reset_index(drop=True)
-        st.session_state.qc=qc;st.session_state.clean=clean;st.session_state.gaps=gaps;st.session_state.overlaps=over;st.session_state.pop('export_artifacts',None)
-    if 'qc' in st.session_state:
-        qc=st.session_state.qc; clean=st.session_state.clean
-        a,b,c,d=st.columns(4);a.metric(tr('qc_records'),f'{len(qc):,}');b.metric('Flag 1',f'{(qc.QC_Flag==1).sum():,}');c.metric(tr('excluded_short'),f'{(qc.QC_Action=="EXCLUDE").sum():,}');d.metric(tr('clean'),f'{len(clean):,}')
-        if st.session_state.gaps: st.warning(tr('physicalgap')); st.dataframe(pd.DataFrame(st.session_state.gaps),use_container_width=True,hide_index=True)
-        if st.session_state.overlaps: st.error(tr('overlap')); st.dataframe(pd.DataFrame(st.session_state.overlaps),use_container_width=True,hide_index=True)
-        comp_space_label=st.selectbox(tr('space'),[tr('lab'),tr('rgb')],key='composite_profile_space')
-        comp_space='CIELAB' if comp_space_label==tr('lab') else 'RGB'
-        comp_title=tr('composite_title')+' · '+('L*, a*, b*' if comp_space=='CIELAB' else 'Red, Green, Blue')
-        st.plotly_chart(clean_profile(qc,'Composite_Position_mm',comp_title,space=comp_space),use_container_width=True)
-        st.caption(tr('gap_note'))
+    if not st.session_state.sections:
+        st.info(tr('none'))
+    else:
+        if st.button(tr('make'),type='primary'):
+            if any(not section.get('finalized', False) for section in st.session_state.sections.values()):
+                st.error(tr('all_sections_finalized'))
+            else:
+                ordered=sorted(st.session_state.sections.values(),key=lambda x:x['real_top']); gaps=[];over=[]
+                for a,b in zip(ordered,ordered[1:]):
+                    delta=float(b['real_top'])-float(a['real_base'])
+                    if delta>1e-6:gaps.append({'After' if st.session_state.lang=='en' else 'Depois':a['id'],'Before' if st.session_state.lang=='en' else 'Antes':b['id'],'Start' if st.session_state.lang=='en' else 'Início':a['real_base'],'End' if st.session_state.lang=='en' else 'Fim':b['real_top'],'Gap_mm':delta})
+                    elif delta< -1e-6:over.append({'Section A' if st.session_state.lang=='en' else 'Seção A':a['id'],'Section B' if st.session_state.lang=='en' else 'Seção B':b['id'],'Overlap_mm' if st.session_state.lang=='en' else 'Sobreposição_mm':-delta})
+                qc=pd.concat([process(s) for s in ordered],ignore_index=True).sort_values('Composite_Position_mm').reset_index(drop=True)
+                for _section in ordered:
+                    _release_section_data(_section)
+                clean=qc[~qc.QC_Action.eq('EXCLUDE')].copy().reset_index(drop=True)
+                st.session_state.qc=qc;st.session_state.clean=clean;st.session_state.gaps=gaps;st.session_state.overlaps=over;st.session_state.pop('export_artifacts',None)
+                st.session_state.composite_generated_at = datetime.now(timezone.utc).isoformat()
+                try:
+                    _write_project_manifest()
+                except Exception as e:
+                    st.warning(f"{tr('save_error')} ({e})")
+        if 'qc' in st.session_state:
+            qc=st.session_state.qc; clean=st.session_state.clean
+            a,b,c,d=st.columns(4);a.metric(tr('qc_records'),f'{len(qc):,}');b.metric('Flag 1',f'{(qc.QC_Flag==1).sum():,}');c.metric(tr('excluded_short'),f'{(qc.QC_Action=="EXCLUDE").sum():,}');d.metric(tr('clean'),f'{len(clean):,}')
+            if st.session_state.gaps: st.warning(tr('physicalgap')); st.dataframe(pd.DataFrame(st.session_state.gaps),use_container_width=True,hide_index=True)
+            if st.session_state.overlaps: st.error(tr('overlap')); st.dataframe(pd.DataFrame(st.session_state.overlaps),use_container_width=True,hide_index=True)
+            comp_space_label=st.selectbox(tr('space'),[tr('lab'),tr('rgb')],key='composite_profile_space')
+            comp_space='CIELAB' if comp_space_label==tr('lab') else 'RGB'
+            comp_title=tr('composite_title')+' · '+('L*, a*, b*' if comp_space=='CIELAB' else 'Red, Green, Blue')
+            st.plotly_chart(clean_profile(qc,'Composite_Position_mm',comp_title,space=comp_space),use_container_width=True)
+            st.caption(tr('gap_note'))
+
 with tabs[3]:
     if 'qc' not in st.session_state: st.info(tr('generate_first'))
     else:
         qc=st.session_state.qc; clean=st.session_state.clean; blocked=bool(st.session_state.overlaps)
         if blocked: st.error(tr('overlap'))
-        proj=safe(st.session_state.project or 'Project'); core=safe(st.session_state.core or 'Core'); base=f'{proj}_{core}'
+        proj=safe(st.session_state.active_project_name or st.session_state.project or 'Project'); core=safe(st.session_state.active_core_name or st.session_state.core or 'Core'); base=f'{proj}_{core}'
         st.markdown('### '+tr('export_title'))
         st.caption(tr('export_help'))
         st.caption(fun('export'))
@@ -417,6 +754,8 @@ with tabs[3]:
                 for sec in st.session_state.sections.values():
                     d=process(sec)
                     z.writestr(f"sections/{safe(sec['id'])}_QC.txt",txtb(d))
+            for sec in st.session_state.sections.values():
+                _release_section_data(sec)
             return {'base':base,'qc_txt':qc_txt,'clean_txt':clean_txt,'report_txt':report_txt,'zip':buff.getvalue()}
 
         if not blocked:

@@ -1,24 +1,25 @@
-# Release checklist — v1.1.0
+# Release checklist — v1.3.0
 
-## Application and package
-- [x] Build 08 runtime tested by the user on Windows.
-- [x] QC interval action supports MARK and EXCLUDE.
-- [x] QC retains all cropped measurements.
-- [x] CLEAN excludes only EXCLUDE intervals.
-- [x] Natural gaps remain unfilled; overlaps block export.
-- [x] Python syntax compilation checked for the prepared app source.
-- [ ] Upload the prepared `app.py` to the GitHub repository.
-- [ ] Verify the uploaded repository files and release archive match.
+## Application and persistence
+- [x] Project folders created under the user's Documents directory.
+- [x] Original TXT and optional image copied once at section import.
+- [x] Section-level save is explicit and occurs on finalization, not on every edit.
+- [x] Manifest uses atomic replacement and keeps the previous valid manifest as `.bak`.
+- [x] Last opened project is restored on startup.
+- [x] TXT parsing and image loading are deferred until needed to reduce startup time and memory use.
+- [x] Composite generation is blocked while any section is not finalized.
+- [x] Python syntax compilation passed.
+- [x] Synthetic persistence round-trip test passed (create, import, finalize, reopen, lazy-load, QC).
+- [ ] Run full Streamlit UI test on Windows 10/11.
+- [ ] Test with representative large Avaatech TXT files and high-resolution TIFF images.
+- [ ] Verify recovery after forced process termination at each save boundary.
+- [ ] Confirm project folder permissions on the laboratory computers.
 
-## Documentation
-- [x] README (English and Portuguese) updated for MARK/EXCLUDE semantics.
-- [x] Quick guide and scientific method updated.
-- [x] Changelog prepared.
-- [x] Zenodo concept DOI recorded as 10.5281/zenodo.25088966.
-- [ ] Review the PDF manual against the v1.1.0 interface before including it in the final release.
-
-## Publication
-- [ ] Publish GitHub Release v1.1.0 after repository source is synchronized.
+## Documentation and release
+- [x] README (English and Portuguese) updated.
+- [x] Quick guide updated.
+- [x] Project and autosave documentation added.
+- [ ] Review PDF manuals against the v1.3.0 interface.
+- [ ] Synchronize the source with GitHub and publish the v1.3.0 release.
 - [ ] Create a new version from the existing Zenodo record.
-- [ ] Confirm the new version-specific DOI and the unchanged concept DOI.
-- [ ] Add the version-specific DOI to the citation metadata and release notes.
+- [ ] Confirm the version-specific DOI and update `CITATION.cff`.

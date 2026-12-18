@@ -22,12 +22,23 @@ A barra lateral do aplicativo disponibiliza downloads diretos dos manuais e tuto
 
 Os vídeos já possuem legendas incorporadas. Não é necessário baixar arquivos de legenda separados.
 
+## Projetos e salvamento
+
+1. Na barra lateral, informe o ID do projeto e o ID do testemunho e clique em **Criar / abrir projeto**.
+2. O projeto é criado em `Documentos/LAMplus_Projects/<Projeto>_<Testemunho>`.
+3. Ao importar uma seção, o TXT original e a imagem (se fornecida) são copiados uma única vez para a pasta do projeto.
+4. Depois de ajustar geometria, Crop e intervalos QC, clique em **Finalizar seção e salvar**. Esse é o ponto de autosave da seção.
+5. O projeto é recuperado automaticamente na próxima inicialização. Também é possível fechar o projeto e abri-lo novamente pela barra lateral. O botão de cópia completa gera um ZIP portátil com o manifesto e os arquivos originais.
+
+O salvamento usa um manifesto JSON pequeno, escrita atômica e backup da versão anterior. Imagens não são recopiadas a cada salvamento e são carregadas sob demanda na visualização. Se o computador desligar antes de finalizar a seção atual, os ajustes ainda não finalizados podem ser perdidos; as seções já finalizadas e os arquivos originais importados permanecem salvos.
+
 ## Fluxo de trabalho
 
-1. **Cadastro de seções:** registre um ID único e carregue o TXT/CSV de cores Avaatech. A imagem Line Scan correspondente é opcional para o processamento numérico.
-2. **Seções e QC:** defina Real Top, Real Base, TXT Local Origin, Crop Top e Crop Base. Registre manualmente intervalos QC, motivo e ação.
-3. **Composite:** reúna as seções usando a geometria física, confira os totais QC/CLEAN e revise gaps e sobreposições.
-4. **Exportação:** prepare e baixe Composite QC TXT, Composite CLEAN TXT, relatório TXT e pacote ZIP.
+1. **Projeto:** crie ou abra um projeto antes de cadastrar seções.
+2. **Cadastro de seções:** registre um ID único e carregue o TXT/CSV de cores Avaatech. A imagem Line Scan correspondente é opcional para o processamento numérico.
+3. **Seções e QC:** defina Real Top, Real Base, TXT Local Origin, Crop Top e Crop Base. Registre manualmente intervalos QC e finalize a seção para salvar.
+4. **Composite:** somente seções finalizadas entram no Composite. Após reabrir um projeto, gere novamente o Composite a partir das seções salvas.
+5. **Exportação:** prepare e baixe Composite QC TXT, Composite CLEAN TXT, relatório TXT e pacote ZIP. A barra lateral também permite baixar uma cópia ZIP completa do projeto.
 
 ## Semântica do QC
 
@@ -49,7 +60,7 @@ O aplicativo não interpola, não preenche gaps físicos, não suaviza, não det
 
 ## Versão
 
-**v1.2.0** — refinamentos da interface bilíngue, logo na barra lateral e manuais/tutoriais integrados. Consulte `CHANGELOG.md`.
+**v1.3.0** — gerenciamento de projetos locais, salvamento por seção finalizada e recuperação de projetos. Consulte `CHANGELOG.md`.
 
 ## Citação e licença
 
