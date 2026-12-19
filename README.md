@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/LAMplus_logo.png" width="200" alt="LAM+ Logo">
+</p>
+
 # LAM+ LineScan QC
 
 **Avaatech Line Scan color-data quality control and composite assembly.**
