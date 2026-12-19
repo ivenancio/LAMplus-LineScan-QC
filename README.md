@@ -2,16 +2,19 @@
   <img src="./lamplus_logo_github.png" width="130" alt="LAM+ LineScan QC">
 </p>
 
-# LAM+ LineScan QC
+<h1 align="center">LAM+ LineScan QC</h1>
 
-**Avaatech Line Scan color-data quality control and composite assembly.**
+<p align="center">
+  <strong>Avaatech Line Scan color-data quality control and composite assembly.</strong>
+</p>
+
 <p align="center">
   <a href="https://doi.org/10.5281/zenodo.25390136">
     <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25390136.svg" alt="DOI">
   </a>
   <img src="https://img.shields.io/badge/version-1.3.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/Python-3.12-blue.svg?logo=python" alt="Python">
-  <img src="https://img.shields.io/badge/Framework-Streamlit-FF4B4B.svg?logo=streamlit" alt="Streamlit">
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B.svg?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License">
 </p>
 
