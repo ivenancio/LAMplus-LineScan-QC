@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./lamplus_logo.png" width="220" alt="LAM+ Logo">
+  <img src="./lamplus_logo_github.png" width="160" alt="LAM+ LineScan QC">
 </p>
 
 # LAM+ LineScan QC
